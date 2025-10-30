@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Management System</title>
+    <style>
+        :root {
+            --color-white: rgba(255, 255, 255, 1);
+            --color-black: rgba(0, 0, 0, 1);
+            --color-cream-50: rgba(252, 252, 249, 1);
+            --color-cream-100: rgba(255, 255, 253, 1);
+            --color-gray-200: rgba(245, 245, 245, 1);
+            --color-gray-300: rgba(167, 169, 169, 1);
+            --color-gray-400: rgba(119, 124, 124, 1);
+            --color-slate-500: rgba(98, 108, 113, 1);
+            --color-brown-600: rgba(94, 82, 64, 1);
+            --color-charcoal-700: rgba(31, 33, 33, 1);
+            --color-charcoal-800: rgba(38, 40, 40, 1);
+            --color-slate-900: rgba(19, 52, 59, 1);
+            --color-teal-300: rgba(50, 184, 198, 1);
+            --color-teal-400: rgba(45, 166, 178, 1);
+            --color-teal-500: rgba(33, 128, 141, 1);
+            --color-teal-600: rgba(29, 116, 128, 1);
+            --color-teal-700: rgba(26, 104, 115, 1);
+            --color-red-400: rgba(255, 84, 89, 1);
+            --color-red-500: rgba(192, 21, 47, 1);
+            --color-orange-400: rgba(230, 129, 97, 1);
+            --color-orange-500: rgba(168, 75, 47, 1);
+            --color-brown-600-rgb: 94, 82, 64;
+            --color-teal-500-rgb: 33, 128, 141;
+            --color-slate-900-rgb: 19, 52, 59;
+            --color-slate-500-rgb: 98, 108, 113;
+            --color-red-500-rgb: 192, 21, 47;
+            --color-background: var(--color-cream-50);
+            --color-surface: var(--color-cream-100);
+            --color-text: var(--color-slate-900);
+            --color-text-secondary: var(--color-slate-500);
+            --color-primary: var(--color-teal-500);
+            --color-primary-hover: var(--color-teal-600);
+            --color-primary-active: var(--color-teal-700);
+            --color-secondary: rgba(var(--color-brown-600-rgb), 0.12);
+            --color-secondary-hover: rgba(var(--color-brown-600-rgb), 0.2);
+            --color-secondary-active: rgba(var(--color-brown-600-rgb), 0.25);
+            --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+            --color-btn-primary-text: var(--color-cream-50);
+            --color-card-border: rgba(var(--color-brown-600-rgb), 0.12);
+            --color-error: var(--color-red-500);
+            --color-success: var(--color-teal-500);
+            --font-family-base: "FKGroteskNeue", "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-size-sm: 12px;
+            --font-size-base: 14px;
+            --font-size-lg: 16px;
+            --font-size-xl: 18px;
+            --font-size-2xl: 20px;
+            --font-size-3xl: 24px;
+            --font-weight-normal: 400;
+            --font-weight-medium: 500;
+            --font-weight-semibold: 550;
+            --font-weight-bold: 600;
+            --space-4: 4px;
+            --space-8: 8px;
+            --space-12: 12px;
+            --space-16: 16px;
+            --space-20: 20px;
+            --space-24: 24px;
+            --space-32: 32px;
+            --radius-base: 8px;
+            --radius-md: 10px;
+            --radius-lg: 12px;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+        }
+
+        @font-face {
+            font-family: 'FKGroteskNeue';
+            src: url('https://r2cdn.perplexity.ai/fonts/FKGroteskNeue.woff2') format('woff2');
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family-base);
+            background-color: var(--color-background);
+            color: var(--color-text);
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--space-24);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-20) var(--space-24);
+            background-color: var(--color-surface);
+            border-bottom: 1px solid var(--color-border);
+            margin-bottom: var(--space-24);
+        }
+
+        .header h1 {
+            font-size: var(--font-size-2xl);
+            font-weight: var(--font-weight-bold);
+            color: var(--color-primary);
+        }
+
+        .header-info {
+            display: flex;
+            align-items: center;
+            gap: var(--space-16);
+        }
+
+        .user-info {
+            font-size: var(--font-size-base);
+            color: var(--color-text-secondary);
+        }
+
+        .btn {
+            padding: var(--space-8) var(--space-16);
+            border: none;
+            border-radius: var(--radius-base);
+            font-size: var(--font-size-base);
+            font-weight: var(--font-weight-medium);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--color-primary);
+            color: var(--color-btn-primary-text);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--color-primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--color-secondary);
+            color: var(--color-text);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--color-secondary-hover);
+        }
+
+        .btn-danger {
+            background-color: var(--color-error);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            opacity: 0.9;
+        }
+
+        .btn-small {
+            padding: var(--space-4) var(--space-12);
+            font-size: var(--font-size-sm);
+        }
+
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: var(--space-24);
+        }
+
+        .login-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-32);
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .login-card {
+            background-color: var(--color-surface);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--color-card-border);
+            box-shadow: var(--shadow-md);
+            padding: var(--space-32);
+        }
+
+        .login-card h2 {
+            font-size: var(--font-size-3xl);
+            font-weight: var(--font-weight-bold);
+            margin-bottom: var(--space-8);
+            color: var(--color-primary);
+        }
+
+        .login-card p {
+            color: var(--color-text-secondary);
+            margin-bottom: var(--space-24);
+        }
+
+        .form-group {
+            margin-bottom: var(--space-16);
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: var(--space-8);
+            font-weight: var(--font-weight-medium);
+            font-size: var(--font-size-sm);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: var(--space-12);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+            font-size: var(--font-size-base);
+            background-color: var(--color-background);
+            color: var(--color-text);
+        }
+
+        .form-input:focus {
+            outline: 2px solid var(--color-primary);
+            border-color: var(--color-primary);
+        }
+
+        .error-message {
+            color: var(--color-error);
+            font-size: var(--font-size-sm);
+            margin-top: var(--space-8);
+        }
+
+        .success-message {
+            color: var(--color-success);
+            font-size: var(--font-size-sm);
+            margin-top: var(--space-8);
+        }
+
+        .tabs {
+            display: flex;
+            gap: var(--space-8);
+            border-bottom: 1px solid var(--color-border);
+            margin-bottom: var(--space-24);
+        }
+
+        .tab {
+            padding: var(--space-12) var(--space-24);
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+            font-size: var(--font-size-base);
+            font-weight: var(--font-weight-medium);
+            color: var(--color-text-secondary);
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            color: var(--color-primary);
+            border-bottom-color: var(--color-primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background-color: var(--color-surface);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--color-card-border);
+            box-shadow: var(--shadow-sm);
+            padding: var(--space-24);
+            margin-bottom: var(--space-24);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-20);
+        }
+
+        .card-title {
+            font-size: var(--font-size-xl);
+            font-weight: var(--font-weight-bold);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: var(--space-16);
+        }
+
+        thead {
+            background-color: var(--color-secondary);
+        }
+
+        th {
+            padding: var(--space-12);
+            text-align: left;
+            font-weight: var(--font-weight-semibold);
+            font-size: var(--font-size-sm);
+            color: var(--color-text);
+        }
+
+        td {
+            padding: var(--space-12);
+            border-bottom: 1px solid var(--color-border);
+            font-size: var(--font-size-base);
+        }
+
+        tbody tr:hover {
+            background-color: var(--color-secondary);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: var(--space-8);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: var(--color-surface);
+            border-radius: var(--radius-lg);
+            padding: var(--space-32);
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-24);
+        }
+
+        .modal-title {
+            font-size: var(--font-size-xl);
+            font-weight: var(--font-weight-bold);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: var(--font-size-3xl);
+            cursor: pointer;
+            color: var(--color-text-secondary);
+            line-height: 1;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--space-12);
+            margin-top: var(--space-24);
+        }
+
+        .upload-zone {
+            border: 2px dashed var(--color-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-32);
+            text-align: center;
+            margin-bottom: var(--space-24);
+            background-color: var(--color-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--color-primary);
+            background-color: var(--color-secondary-hover);
+        }
+
+        .upload-zone-active {
+            border-color: var(--color-primary);
+            background-color: var(--color-secondary-hover);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            color: var(--color-primary);
+            margin-bottom: var(--space-16);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .password-toggle {
+            cursor: pointer;
+            color: var(--color-primary);
+            text-decoration: underline;
+            font-size: var(--font-size-sm);
+        }
+
+        .toast {
+            position: fixed;
+            top: var(--space-24);
+            right: var(--space-24);
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-card-border);
+            border-radius: var(--radius-base);
+            padding: var(--space-16);
+            box-shadow: var(--shadow-md);
+            z-index: 2000;
+            min-width: 300px;
+            display: none;
+        }
+
+        .toast.active {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--color-success);
+        }
+
+        .toast.error {
+            border-left: 4px solid var(--color-error);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: var(--space-32);
+            color: var(--color-text-secondary);
+        }
+
+        .notification-bell {
+            position: relative;
+            background: none;
+            border: none;
+            font-size: var(--font-size-2xl);
+            cursor: pointer;
+            color: var(--color-text);
+            padding: var(--space-8);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background-color: var(--color-error);
+            color: white;
+            border-radius: var(--radius-full);
+            padding: 2px 6px;
+            font-size: 10px;
+            font-weight: var(--font-weight-bold);
+            min-width: 18px;
+            text-align: center;
+        }
+
+        .drive-links-card {
+            background: linear-gradient(135deg, rgba(33, 128, 141, 0.1) 0%, rgba(50, 184, 198, 0.1) 100%);
+            border: 2px solid var(--color-primary);
+            border-radius: var(--radius-lg);
+            padding: var(--space-24);
+            margin-bottom: var(--space-24);
+        }
+
+        .drive-link-section {
+            background-color: var(--color-surface);
+            border-radius: var(--radius-base);
+            padding: var(--space-16);
+            margin-bottom: var(--space-16);
+        }
+
+        .drive-link-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .drive-link-label {
+            font-weight: var(--font-weight-semibold);
+            margin-bottom: var(--space-8);
+            color: var(--color-primary);
+            font-size: var(--font-size-base);
+        }
+
+        .drive-link-url {
+            background-color: var(--color-background);
+            padding: var(--space-12);
+            border-radius: var(--radius-base);
+            border: 1px solid var(--color-border);
+            margin-bottom: var(--space-12);
+            word-break: break-all;
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+        }
+
+        .link-actions {
+            display: flex;
+            gap: var(--space-8);
+        }
+
+        .notification-item {
+            padding: var(--space-16);
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            background-color: var(--color-surface);
+        }
+
+        .notification-item.unread {
+            background-color: rgba(var(--color-teal-500-rgb), 0.05);
+            border-left: 3px solid var(--color-primary);
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-message {
+            font-size: var(--font-size-base);
+            margin-bottom: var(--space-4);
+        }
+
+        .notification-time {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+        }
+
+        .notification-actions {
+            display: flex;
+            gap: var(--space-8);
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: var(--space-4);
+            color: var(--color-text-secondary);
+            font-size: var(--font-size-lg);
+        }
+
+        .icon-btn:hover {
+            color: var(--color-primary);
+        }
+
+        textarea.form-input {
+            min-height: 80px;
+            resize: vertical;
+            font-family: var(--font-family-base);
+        }
+
+        .select {
+            width: 100%;
+            padding: var(--space-12);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+            font-size: var(--font-size-base);
+            background-color: var(--color-background);
+            color: var(--color-text);
+            cursor: pointer;
+        }
+
+        .select:focus {
+            outline: 2px solid var(--color-primary);
+            border-color: var(--color-primary);
+        }
+
+        @media (max-width: 768px) {
+            .login-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: var(--space-16);
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <div class="login-wrapper">
+            <!-- Admin Login -->
+            <div class="login-card">
+                <h2>Admin Login</h2>
+                <p>Access the administrative dashboard</p>
+                <form id="adminLoginForm">
+                    <div class="form-group">
+                        <label class="form-label" for="adminUsername">Username</label>
+                        <input type="text" id="adminUsername" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="adminPassword">Password</label>
+                        <input type="password" id="adminPassword" class="form-input" required>
+                    </div>
+                    <div id="adminError" class="error-message"></div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 16px;">Login as Admin</button>
+                </form>
+            </div>
+
+            <!-- Client Login -->
+            <div class="login-card">
+                <h2>Client Login</h2>
+                <p>Access your personal file space</p>
+                <form id="clientLoginForm">
+                    <div class="form-group">
+                        <label class="form-label" for="clientEmail">Email/Username</label>
+                        <input type="text" id="clientEmail" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="clientPassword">Password</label>
+                        <input type="password" id="clientPassword" class="form-input" required>
+                    </div>
+                    <div id="clientError" class="error-message"></div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 16px;">Login as Client</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" class="hidden">
+        <div class="header">
+            <h1>File Management System</h1>
+            <div class="header-info">
+                <span class="user-info">Logged in as: <strong>Admin</strong></span>
+                <button class="notification-bell" onclick="toggleNotificationPanel('admin')">
+                    🔔
+                    <span class="notification-badge" id="adminNotificationBadge">0</span>
+                </button>
+                <button class="btn btn-secondary" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('clients')">Manage Clients</button>
+                <button class="tab" onclick="switchTab('files')">Client Files &amp; Links</button>
+                <button class="tab" onclick="switchTab('notifications')">Notifications</button>
+            </div>
+
+            <!-- Manage Clients Tab -->
+            <div id="clientsTab" class="tab-content active">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Client Accounts</h3>
+                        <button class="btn btn-primary" onclick="openAddClientModal()">Add New Client</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Client Name</th>
+                                <th>Email/Username</th>
+                                <th>Password</th>
+                                <th>Created Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clientsTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Client Files Tab -->
+            <div id="filesTab" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Client Files &amp; Links</h3>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Select Client</label>
+                        <select id="clientSelect" class="select" onchange="loadClientFiles()">
+                            <option value="">-- Select a client --</option>
+                        </select>
+                    </div>
+                    <div id="clientDriveLinksContainer"></div>
+                    <div id="clientFilesContainer"></div>
+                </div>
+            </div>
+
+            <!-- Notifications Tab -->
+            <div id="notificationsTab" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">System Notifications</h3>
+                        <div style="display: flex; gap: 12px;">
+                            <select id="notificationFilter" class="select" style="width: 200px;" onchange="filterNotifications()">
+                                <option value="all">All Notifications</option>
+                                <option value="accessed_upload_link">Upload Link Access</option>
+                                <option value="accessed_download_link">Download Link Access</option>
+                                <option value="file_uploaded">File Uploads</option>
+                                <option value="system">System Events</option>
+                            </select>
+                            <button class="btn btn-secondary" onclick="clearAllNotifications()">Clear All</button>
+                        </div>
+                    </div>
+                    <div id="notificationsContainer"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Client Dashboard -->
+    <div id="clientDashboard" class="hidden">
+        <div class="header">
+            <h1>File Management System</h1>
+            <div class="header-info">
+                <span class="user-info">Logged in as: <strong id="clientNameDisplay"></strong></span>
+                <button class="notification-bell" onclick="toggleNotificationPanel('client')">
+                    🔔
+                    <span class="notification-badge" id="clientNotificationBadge">0</span>
+                </button>
+                <button class="btn btn-secondary" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div class="container">
+            <!-- Google Drive Links Section -->
+            <div class="drive-links-card">
+                <h3 class="card-title" style="margin-bottom: 20px; color: var(--color-primary);">📁 Google Drive Access</h3>
+                <div id="clientDriveLinks"></div>
+            </div>
+
+            <!-- Upload Section -->
+            <div class="card">
+                <h3 class="card-title" style="margin-bottom: 20px;">Upload Files</h3>
+                <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+                    <div class="upload-icon">📤</div>
+                    <h4>Click to upload files</h4>
+                    <p style="color: var(--color-text-secondary); margin-top: 8px;">or drag and drop files here</p>
+                </div>
+                <input type="file" id="fileInput" multiple class="hidden" onchange="handleFileSelect(event)">
+                <div id="selectedFiles" style="margin-bottom: 16px;"></div>
+                <button class="btn btn-primary" id="uploadButton" onclick="uploadFiles()" disabled>Upload Files</button>
+            </div>
+
+            <!-- My Files Section -->
+            <div class="card">
+                <h3 class="card-title" style="margin-bottom: 20px;">My Files</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>File Name</th>
+                            <th>Upload Date</th>
+                            <th>File Size</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="clientFilesTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Client Modal -->
+    <div id="addClientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Add New Client</h3>
+                <button class="modal-close" onclick="closeModal('addClientModal')">&times;</button>
+            </div>
+            <form id="addClientForm">
+                <div class="form-group">
+                    <label class="form-label">Client Name</label>
+                    <input type="text" id="newClientName" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email/Username</label>
+                    <input type="email" id="newClientEmail" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="newClientPassword" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Confirm Password</label>
+                    <input type="password" id="newClientPasswordConfirm" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Google Drive Upload Link</label>
+                    <textarea id="newClientUploadLink" class="form-input" placeholder="https://drive.google.com/drive/folders/..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Google Drive Download Link</label>
+                    <textarea id="newClientDownloadLink" class="form-input" placeholder="https://drive.google.com/drive/folders/..."></textarea>
+                </div>
+                <div id="addClientError" class="error-message"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addClientModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Client</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modify Client Modal -->
+    <div id="modifyClientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Modify Client</h3>
+                <button class="modal-close" onclick="closeModal('modifyClientModal')">&times;</button>
+            </div>
+            <form id="modifyClientForm">
+                <input type="hidden" id="modifyClientId">
+                <div class="form-group">
+                    <label class="form-label">Client Name</label>
+                    <input type="text" id="modifyClientName" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email/Username</label>
+                    <input type="email" id="modifyClientEmail" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">New Password (leave blank to keep current)</label>
+                    <input type="password" id="modifyClientPassword" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Confirm New Password</label>
+                    <input type="password" id="modifyClientPasswordConfirm" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Google Drive Upload Link</label>
+                    <textarea id="modifyClientUploadLink" class="form-input" placeholder="https://drive.google.com/drive/folders/..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Google Drive Download Link</label>
+                    <textarea id="modifyClientDownloadLink" class="form-input" placeholder="https://drive.google.com/drive/folders/..."></textarea>
+                </div>
+                <div id="modifyClientError" class="error-message"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('modifyClientModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Client</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Reset Password Modal -->
+    <div id="resetPasswordModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Reset Password</h3>
+                <button class="modal-close" onclick="closeModal('resetPasswordModal')">&times;</button>
+            </div>
+            <form id="resetPasswordForm">
+                <input type="hidden" id="resetClientId">
+                <div class="form-group">
+                    <label class="form-label">New Password</label>
+                    <input type="password" id="resetPassword" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Confirm Password</label>
+                    <input type="password" id="resetPasswordConfirm" class="form-input" required>
+                </div>
+                <div id="resetPasswordError" class="error-message"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('resetPasswordModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Reset Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteClientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Delete Client</h3>
+                <button class="modal-close" onclick="closeModal('deleteClientModal')">&times;</button>
+            </div>
+            <p>Are you sure you want to delete this client? This action will also delete all their files and cannot be undone.</p>
+            <input type="hidden" id="deleteClientId">
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('deleteClientModal')">Cancel</button>
+                <button type="button" class="btn btn-danger" onclick="confirmDeleteClient()">Delete Client</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // Data Storage
+        let appData = {
+            admins: [
+                { username: 'admin', password: 'rakshith199518' }
+            ],
+            clients: [
+                { id: 1, name: 'John Doe', email: 'john.doe@example.com', password: 'client123', createdDate: '2025-10-15', driveUploadLink: 'https://drive.google.com/drive/folders/1A1B2C3D4E5F6G7H8I9J0', driveDownloadLink: 'https://drive.google.com/drive/folders/2B2C3D4E5F6G7H8I9J0K1' },
+                { id: 2, name: 'Jane Smith', email: 'jane.smith@example.com', password: 'client456', createdDate: '2025-10-20', driveUploadLink: 'https://drive.google.com/drive/folders/3C3D4E5F6G7H8I9J0K1L2', driveDownloadLink: 'https://drive.google.com/drive/folders/4D4E5F6G7H8I9J0K1L2M3' },
+                { id: 3, name: 'Bhavesh Sisodiya', email: 'bhaveshsisodiya3011@gmail.com', password: 'Bhavesh123', createdDate: '2025-10-30', driveUploadLink: 'https://drive.google.com/drive/folders/1w8z5NynFe9EOsKOXDlWK_i3HF5X0StTv?usp=sharing', driveDownloadLink: 'https://drive.google.com/drive/folders/1Qvz28szHMOOTT0b5AdexGwCceMNwV5Ib?usp=sharing' }
+            ],
+            files: [
+                { id: 1, clientId: 1, fileName: 'Project_Report.pdf', fileSize: 2458624, uploadDate: '2025-10-25T10:30:00', fileData: null },
+                { id: 2, clientId: 1, fileName: 'Meeting_Notes.docx', fileSize: 524288, uploadDate: '2025-10-26T14:20:00', fileData: null },
+                { id: 3, clientId: 2, fileName: 'Budget_2025.xlsx', fileSize: 1048576, uploadDate: '2025-10-24T09:15:00', fileData: null }
+            ],
+            notifications: [
+                { id: 1, type: 'accessed_upload_link', clientId: 1, message: 'John Doe accessed Google Drive upload link', timestamp: '2025-10-29T14:30:00', read: false },
+                { id: 2, type: 'accessed_download_link', clientId: 2, message: 'Jane Smith accessed Google Drive download link', timestamp: '2025-10-29T13:15:00', read: false },
+                { id: 3, type: 'file_uploaded', clientId: 1, message: 'John Doe uploaded file Project_Report.pdf', timestamp: '2025-10-28T10:30:00', read: true }
+            ],
+            nextClientId: 4,
+            nextFileId: 4,
+            nextNotificationId: 4
+        };
+
+        let currentUser = null;
+        let selectedFiles = [];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('adminLoginForm').addEventListener('submit', handleAdminLogin);
+            document.getElementById('clientLoginForm').addEventListener('submit', handleClientLogin);
+            document.getElementById('addClientForm').addEventListener('submit', handleAddClient);
+            document.getElementById('modifyClientForm').addEventListener('submit', handleModifyClient);
+            document.getElementById('resetPasswordForm').addEventListener('submit', handleResetPassword);
+
+            // Drag and drop functionality
+            const uploadZone = document.getElementById('uploadZone');
+            uploadZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadZone.classList.add('upload-zone-active');
+            });
+            uploadZone.addEventListener('dragleave', () => {
+                uploadZone.classList.remove('upload-zone-active');
+            });
+            uploadZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadZone.classList.remove('upload-zone-active');
+                const files = Array.from(e.dataTransfer.files);
+                handleFilesSelection(files);
+            });
+        });
+
+        // Login Functions
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+            const errorDiv = document.getElementById('adminError');
+
+            const admin = appData.admins.find(a => a.username === username && a.password === password);
+
+            if (admin) {
+                currentUser = { type: 'admin', username: username };
+                document.getElementById('loginPage').classList.add('hidden');
+                document.getElementById('adminDashboard').classList.remove('hidden');
+                renderClientsTable();
+                populateClientSelect();
+                updateNotificationBadge();
+                errorDiv.textContent = '';
+            } else {
+                errorDiv.textContent = 'Invalid username or password';
+            }
+        }
+
+        function handleClientLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('clientEmail').value;
+            const password = document.getElementById('clientPassword').value;
+            const errorDiv = document.getElementById('clientError');
+
+            const client = appData.clients.find(c => c.email === email && c.password === password);
+
+            if (client) {
+                currentUser = { type: 'client', id: client.id, name: client.name };
+                document.getElementById('loginPage').classList.add('hidden');
+                document.getElementById('clientDashboard').classList.remove('hidden');
+                document.getElementById('clientNameDisplay').textContent = client.name;
+                renderClientFiles();
+                renderClientDriveLinks();
+                updateNotificationBadge();
+                errorDiv.textContent = '';
+            } else {
+                errorDiv.textContent = 'Invalid email or password';
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            selectedFiles = [];
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('adminDashboard').classList.add('hidden');
+            document.getElementById('clientDashboard').classList.add('hidden');
+            document.getElementById('adminUsername').value = '';
+            document.getElementById('adminPassword').value = '';
+            document.getElementById('clientEmail').value = '';
+            document.getElementById('clientPassword').value = '';
+        }
+
+        // Tab Functions
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            if (tabName === 'clients') {
+                document.querySelector('.tab:nth-child(1)').classList.add('active');
+                document.getElementById('clientsTab').classList.add('active');
+            } else if (tabName === 'files') {
+                document.querySelector('.tab:nth-child(2)').classList.add('active');
+                document.getElementById('filesTab').classList.add('active');
+                populateClientSelect();
+            } else if (tabName === 'notifications') {
+                document.querySelector('.tab:nth-child(3)').classList.add('active');
+                document.getElementById('notificationsTab').classList.add('active');
+                renderNotifications();
+            }
+        }
+
+        // Client Management Functions
+        function renderClientsTable() {
+            const tbody = document.getElementById('clientsTableBody');
+            tbody.innerHTML = '';
+
+            appData.clients.forEach(client => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${client.name}</td>
+                    <td>${client.email}</td>
+                    <td>
+                        <span id="pwd-${client.id}">••••••••</span>
+                        <span class="password-toggle" onclick="togglePassword(${client.id}, '${client.password}')">show</span>
+                    </td>
+                    <td>${formatDate(client.createdDate)}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-secondary btn-small" onclick="openModifyClientModal(${client.id})">Modify</button>
+                            <button class="btn btn-secondary btn-small" onclick="openResetPasswordModal(${client.id})">Reset Password</button>
+                            <button class="btn btn-danger btn-small" onclick="openDeleteClientModal(${client.id})">Delete</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function togglePassword(clientId, password) {
+            const pwdSpan = document.getElementById(`pwd-${clientId}`);
+            const toggle = pwdSpan.nextElementSibling;
+
+            if (pwdSpan.textContent === '••••••••') {
+                pwdSpan.textContent = password;
+                toggle.textContent = 'hide';
+            } else {
+                pwdSpan.textContent = '••••••••';
+                toggle.textContent = 'show';
+            }
+        }
+
+        function openAddClientModal() {
+            document.getElementById('addClientModal').classList.add('active');
+            document.getElementById('addClientForm').reset();
+            document.getElementById('addClientError').textContent = '';
+        }
+
+        function handleAddClient(e) {
+            e.preventDefault();
+            const name = document.getElementById('newClientName').value.trim();
+            const email = document.getElementById('newClientEmail').value.trim();
+            const password = document.getElementById('newClientPassword').value;
+            const confirmPassword = document.getElementById('newClientPasswordConfirm').value;
+            const uploadLink = document.getElementById('newClientUploadLink').value.trim();
+            const downloadLink = document.getElementById('newClientDownloadLink').value.trim();
+            const errorDiv = document.getElementById('addClientError');
+
+            if (password !== confirmPassword) {
+                errorDiv.textContent = 'Passwords do not match';
+                return;
+            }
+
+            if (appData.clients.find(c => c.email === email)) {
+                errorDiv.textContent = 'Email already exists';
+                return;
+            }
+
+            if (uploadLink && !uploadLink.startsWith('https://')) {
+                errorDiv.textContent = 'Upload link must start with https://';
+                return;
+            }
+
+            if (downloadLink && !downloadLink.startsWith('https://')) {
+                errorDiv.textContent = 'Download link must start with https://';
+                return;
+            }
+
+            const newClient = {
+                id: appData.nextClientId++,
+                name: name,
+                email: email,
+                password: password,
+                createdDate: new Date().toISOString().split('T')[0],
+                driveUploadLink: uploadLink || '',
+                driveDownloadLink: downloadLink || ''
+            };
+
+            appData.clients.push(newClient);
+            addNotification('system', null, `New client added: ${name}`);
+            renderClientsTable();
+            closeModal('addClientModal');
+            showToast('Client added successfully', 'success');
+        }
+
+        function openModifyClientModal(clientId) {
+            const client = appData.clients.find(c => c.id === clientId);
+            if (!client) return;
+
+            document.getElementById('modifyClientId').value = client.id;
+            document.getElementById('modifyClientName').value = client.name;
+            document.getElementById('modifyClientEmail').value = client.email;
+            document.getElementById('modifyClientPassword').value = '';
+            document.getElementById('modifyClientPasswordConfirm').value = '';
+            document.getElementById('modifyClientUploadLink').value = client.driveUploadLink || '';
+            document.getElementById('modifyClientDownloadLink').value = client.driveDownloadLink || '';
+            document.getElementById('modifyClientError').textContent = '';
+            document.getElementById('modifyClientModal').classList.add('active');
+        }
+
+        function handleModifyClient(e) {
+            e.preventDefault();
+            const clientId = parseInt(document.getElementById('modifyClientId').value);
+            const name = document.getElementById('modifyClientName').value.trim();
+            const email = document.getElementById('modifyClientEmail').value.trim();
+            const password = document.getElementById('modifyClientPassword').value;
+            const confirmPassword = document.getElementById('modifyClientPasswordConfirm').value;
+            const uploadLink = document.getElementById('modifyClientUploadLink').value.trim();
+            const downloadLink = document.getElementById('modifyClientDownloadLink').value.trim();
+            const errorDiv = document.getElementById('modifyClientError');
+
+            if (password && password !== confirmPassword) {
+                errorDiv.textContent = 'Passwords do not match';
+                return;
+            }
+
+            const existingClient = appData.clients.find(c => c.email === email && c.id !== clientId);
+            if (existingClient) {
+                errorDiv.textContent = 'Email already exists';
+                return;
+            }
+
+            if (uploadLink && !uploadLink.startsWith('https://')) {
+                errorDiv.textContent = 'Upload link must start with https://';
+                return;
+            }
+
+            if (downloadLink && !downloadLink.startsWith('https://')) {
+                errorDiv.textContent = 'Download link must start with https://';
+                return;
+            }
+
+            const client = appData.clients.find(c => c.id === clientId);
+            if (client) {
+                client.name = name;
+                client.email = email;
+                client.driveUploadLink = uploadLink;
+                client.driveDownloadLink = downloadLink;
+                if (password) {
+                    client.password = password;
+                }
+                addNotification('system', clientId, `Client updated: ${name}`);
+                renderClientsTable();
+                closeModal('modifyClientModal');
+                showToast('Client updated successfully', 'success');
+            }
+        }
+
+        function openResetPasswordModal(clientId) {
+            document.getElementById('resetClientId').value = clientId;
+            document.getElementById('resetPasswordForm').reset();
+            document.getElementById('resetPasswordError').textContent = '';
+            document.getElementById('resetPasswordModal').classList.add('active');
+        }
+
+        function handleResetPassword(e) {
+            e.preventDefault();
+            const clientId = parseInt(document.getElementById('resetClientId').value);
+            const password = document.getElementById('resetPassword').value;
+            const confirmPassword = document.getElementById('resetPasswordConfirm').value;
+            const errorDiv = document.getElementById('resetPasswordError');
+
+            if (password !== confirmPassword) {
+                errorDiv.textContent = 'Passwords do not match';
+                return;
+            }
+
+            const client = appData.clients.find(c => c.id === clientId);
+            if (client) {
+                client.password = password;
+                renderClientsTable();
+                closeModal('resetPasswordModal');
+                showToast('Password reset successfully', 'success');
+            }
+        }
+
+        function openDeleteClientModal(clientId) {
+            document.getElementById('deleteClientId').value = clientId;
+            document.getElementById('deleteClientModal').classList.add('active');
+        }
+
+        function confirmDeleteClient() {
+            const clientId = parseInt(document.getElementById('deleteClientId').value);
+            const client = appData.clients.find(c => c.id === clientId);
+            const clientName = client ? client.name : 'Unknown';
+            appData.clients = appData.clients.filter(c => c.id !== clientId);
+            appData.files = appData.files.filter(f => f.clientId !== clientId);
+            appData.notifications = appData.notifications.filter(n => n.clientId !== clientId);
+            addNotification('system', null, `Client deleted: ${clientName}`);
+            renderClientsTable();
+            closeModal('deleteClientModal');
+            showToast('Client deleted successfully', 'success');
+        }
+
+        // File Management Functions
+        function populateClientSelect() {
+            const select = document.getElementById('clientSelect');
+            select.innerHTML = '<option value="">-- Select a client --</option>';
+            appData.clients.forEach(client => {
+                const option = document.createElement('option');
+                option.value = client.id;
+                option.textContent = client.name;
+                select.appendChild(option);
+            });
+        }
+
+        function loadClientFiles() {
+            const clientId = parseInt(document.getElementById('clientSelect').value);
+            const linksContainer = document.getElementById('clientDriveLinksContainer');
+            const filesContainer = document.getElementById('clientFilesContainer');
+
+            if (!clientId) {
+                linksContainer.innerHTML = '';
+                filesContainer.innerHTML = '';
+                return;
+            }
+
+            const client = appData.clients.find(c => c.id === clientId);
+            
+            // Render Google Drive Links
+            let linksHtml = '<h4 style="margin-top: 24px; margin-bottom: 16px; color: var(--color-primary);">Google Drive Links</h4>';
+            linksHtml += '<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">';
+            
+            // Upload Link
+            linksHtml += '<div class="drive-link-section">';
+            linksHtml += '<div class="drive-link-label">📤 Upload Link</div>';
+            if (client.driveUploadLink) {
+                linksHtml += `<div class="drive-link-url">${client.driveUploadLink}</div>`;
+                linksHtml += '<div class="link-actions">';
+                linksHtml += `<button class="btn btn-primary btn-small" onclick="copyToClipboard('${client.driveUploadLink}')">Copy Link</button>`;
+                linksHtml += `<button class="btn btn-secondary btn-small" onclick="window.open('${client.driveUploadLink}', '_blank')">Open Link</button>`;
+                linksHtml += `<button class="btn btn-secondary btn-small" onclick="editClientLink(${clientId}, 'upload')">Edit</button>`;
+                linksHtml += '</div>';
+            } else {
+                linksHtml += '<div class="drive-link-url">No upload link provided</div>';
+                linksHtml += `<button class="btn btn-primary btn-small" onclick="editClientLink(${clientId}, 'upload')">Add Link</button>`;
+            }
+            linksHtml += '</div>';
+            
+            // Download Link
+            linksHtml += '<div class="drive-link-section">';
+            linksHtml += '<div class="drive-link-label">📥 Download Link</div>';
+            if (client.driveDownloadLink) {
+                linksHtml += `<div class="drive-link-url">${client.driveDownloadLink}</div>`;
+                linksHtml += '<div class="link-actions">';
+                linksHtml += `<button class="btn btn-primary btn-small" onclick="copyToClipboard('${client.driveDownloadLink}')">Copy Link</button>`;
+                linksHtml += `<button class="btn btn-secondary btn-small" onclick="window.open('${client.driveDownloadLink}', '_blank')">Open Link</button>`;
+                linksHtml += `<button class="btn btn-secondary btn-small" onclick="editClientLink(${clientId}, 'download')">Edit</button>`;
+                linksHtml += '</div>';
+            } else {
+                linksHtml += '<div class="drive-link-url">No download link provided</div>';
+                linksHtml += `<button class="btn btn-primary btn-small" onclick="editClientLink(${clientId}, 'download')">Add Link</button>`;
+            }
+            linksHtml += '</div>';
+            linksHtml += '</div>';
+            linksContainer.innerHTML = linksHtml;
+
+            // Render Files
+            const clientFiles = appData.files.filter(f => f.clientId === clientId);
+            let filesHtml = '<h4 style="margin-top: 24px; margin-bottom: 16px;">Locally Uploaded Files</h4>';
+
+            if (clientFiles.length === 0) {
+                filesHtml += '<div class="empty-state">No files uploaded by this client yet.</div>';
+            } else {
+                filesHtml += '<table><thead><tr><th>File Name</th><th>Upload Date</th><th>File Size</th><th>Actions</th></tr></thead><tbody>';
+                clientFiles.forEach(file => {
+                    filesHtml += `
+                        <tr>
+                            <td>${file.fileName}</td>
+                            <td>${formatDateTime(file.uploadDate)}</td>
+                            <td>${formatFileSize(file.fileSize)}</td>
+                            <td><button class="btn btn-primary btn-small" onclick="downloadFile(${file.id})">Download</button></td>
+                        </tr>
+                    `;
+                });
+                filesHtml += '</tbody></table>';
+            }
+            filesContainer.innerHTML = filesHtml;
+        }
+
+        function handleFileSelect(event) {
+            const files = Array.from(event.target.files);
+            handleFilesSelection(files);
+        }
+
+        function handleFilesSelection(files) {
+            selectedFiles = files;
+            const container = document.getElementById('selectedFiles');
+            const uploadButton = document.getElementById('uploadButton');
+
+            if (files.length === 0) {
+                container.innerHTML = '';
+                uploadButton.disabled = true;
+                return;
+            }
+
+            let html = '<h4 style="margin-bottom: 12px;">Selected Files:</h4><ul style="list-style: none; padding: 0;">';
+            files.forEach(file => {
+                html += `<li style="padding: 8px; background: var(--color-secondary); margin-bottom: 4px; border-radius: 4px;">${file.name} (${formatFileSize(file.size)})</li>`;
+            });
+            html += '</ul>';
+            container.innerHTML = html;
+            uploadButton.disabled = false;
+        }
+
+        function uploadFiles() {
+            if (!selectedFiles || selectedFiles.length === 0) return;
+
+            selectedFiles.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const newFile = {
+                        id: appData.nextFileId++,
+                        clientId: currentUser.id,
+                        fileName: file.name,
+                        fileSize: file.size,
+                        uploadDate: new Date().toISOString(),
+                        fileData: e.target.result
+                    };
+                    appData.files.push(newFile);
+                    addNotification('file_uploaded', currentUser.id, `${currentUser.name} uploaded file ${file.name}`);
+
+                    if (selectedFiles.indexOf(file) === selectedFiles.length - 1) {
+                        selectedFiles = [];
+                        document.getElementById('selectedFiles').innerHTML = '';
+                        document.getElementById('fileInput').value = '';
+                        document.getElementById('uploadButton').disabled = true;
+                        renderClientFiles();
+                        showToast('Files uploaded successfully', 'success');
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderClientFiles() {
+            const tbody = document.getElementById('clientFilesTableBody');
+            const clientFiles = appData.files.filter(f => f.clientId === currentUser.id);
+
+            if (clientFiles.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: var(--color-text-secondary);">No files uploaded yet</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = '';
+            clientFiles.forEach(file => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${file.fileName}</td>
+                    <td>${formatDateTime(file.uploadDate)}</td>
+                    <td>${formatFileSize(file.fileSize)}</td>
+                    <td><button class="btn btn-primary btn-small" onclick="downloadFile(${file.id})">Download</button></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function downloadFile(fileId) {
+            const file = appData.files.find(f => f.id === fileId);
+            if (!file) return;
+
+            if (file.fileData) {
+                const link = document.createElement('a');
+                link.href = file.fileData;
+                link.download = file.fileName;
+                link.click();
+                showToast('File downloaded', 'success');
+            } else {
+                showToast('File data not available (sample file)', 'error');
+            }
+        }
+
+        // Utility Functions
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type} active`;
+            setTimeout(() => {
+                toast.classList.remove('active');
+            }, 3000);
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+        }
+
+        function formatDateTime(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
+        }
+
+        // Google Drive Link Functions
+        function renderClientDriveLinks() {
+            const client = appData.clients.find(c => c.id === currentUser.id);
+            if (!client) return;
+
+            const container = document.getElementById('clientDriveLinks');
+            let html = '';
+
+            // Upload Link Section
+            html += '<div class="drive-link-section">';
+            html += '<div class="drive-link-label">📤 Upload Files to Google Drive</div>';
+            if (client.driveUploadLink) {
+                html += `<p style="margin-bottom: 12px; color: var(--color-text-secondary);">Click below to open your Google Drive upload folder</p>`;
+                html += `<button class="btn btn-primary" onclick="openDriveLink('${client.driveUploadLink}', 'upload')">Open Google Drive Upload</button>`;
+            } else {
+                html += '<p style="color: var(--color-text-secondary);">No upload link available. Contact admin.</p>';
+            }
+            html += '</div>';
+
+            // Download Link Section
+            html += '<div class="drive-link-section">';
+            html += '<div class="drive-link-label">📥 Download Files from Google Drive</div>';
+            if (client.driveDownloadLink) {
+                html += `<p style="margin-bottom: 12px; color: var(--color-text-secondary);">Click below to open your Google Drive download folder</p>`;
+                html += `<button class="btn btn-primary" onclick="openDriveLink('${client.driveDownloadLink}', 'download')">Open Google Drive Download</button>`;
+            } else {
+                html += '<p style="color: var(--color-text-secondary);">No download link available. Contact admin.</p>';
+            }
+            html += '</div>';
+
+            container.innerHTML = html;
+        }
+
+        function openDriveLink(link, type) {
+            window.open(link, '_blank');
+            const typeText = type === 'upload' ? 'upload' : 'download';
+            addNotification(`accessed_${typeText}_link`, currentUser.id, `${currentUser.name} accessed Google Drive ${typeText} link`);
+            showToast(`Google Drive ${typeText} opened in new window`, 'success');
+            updateNotificationBadge();
+        }
+
+        function editClientLink(clientId, linkType) {
+            openModifyClientModal(clientId);
+        }
+
+        function copyToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Link copied to clipboard', 'success');
+            } catch (err) {
+                showToast('Failed to copy link', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // Notification Functions
+        function addNotification(type, clientId, message) {
+            const notification = {
+                id: appData.nextNotificationId++,
+                type: type,
+                clientId: clientId,
+                message: message,
+                timestamp: new Date().toISOString(),
+                read: false
+            };
+            appData.notifications.push(notification);
+            updateNotificationBadge();
+        }
+
+        function updateNotificationBadge() {
+            if (currentUser && currentUser.type === 'admin') {
+                const unreadCount = appData.notifications.filter(n => !n.read).length;
+                const badge = document.getElementById('adminNotificationBadge');
+                if (badge) {
+                    badge.textContent = unreadCount;
+                    badge.style.display = unreadCount > 0 ? 'block' : 'none';
+                }
+            } else if (currentUser && currentUser.type === 'client') {
+                const unreadCount = appData.notifications.filter(n => n.clientId === currentUser.id && !n.read).length;
+                const badge = document.getElementById('clientNotificationBadge');
+                if (badge) {
+                    badge.textContent = unreadCount;
+                    badge.style.display = unreadCount > 0 ? 'block' : 'none';
+                }
+            }
+        }
+
+        function toggleNotificationPanel(userType) {
+            if (userType === 'admin') {
+                switchTab('notifications');
+            } else {
+                showToast('View your notifications in the activity log', 'success');
+            }
+        }
+
+        function renderNotifications() {
+            const container = document.getElementById('notificationsContainer');
+            const filterValue = document.getElementById('notificationFilter').value;
+            
+            let notifications = appData.notifications;
+            if (filterValue !== 'all') {
+                notifications = notifications.filter(n => n.type === filterValue);
+            }
+            
+            notifications.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+            if (notifications.length === 0) {
+                container.innerHTML = '<div class="empty-state">No notifications to display</div>';
+                return;
+            }
+
+            let html = '';
+            notifications.forEach(notification => {
+                const unreadClass = notification.read ? '' : 'unread';
+                html += `
+                    <div class="notification-item ${unreadClass}">
+                        <div class="notification-content">
+                            <div class="notification-message">${notification.message}</div>
+                            <div class="notification-time">${getRelativeTime(notification.timestamp)}</div>
+                        </div>
+                        <div class="notification-actions">
+                            ${!notification.read ? `<button class="icon-btn" onclick="markNotificationRead(${notification.id})" title="Mark as read">✓</button>` : ''}
+                            <button class="icon-btn" onclick="deleteNotification(${notification.id})" title="Delete">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function filterNotifications() {
+            renderNotifications();
+        }
+
+        function markNotificationRead(notificationId) {
+            const notification = appData.notifications.find(n => n.id === notificationId);
+            if (notification) {
+                notification.read = true;
+                renderNotifications();
+                updateNotificationBadge();
+            }
+        }
+
+        function deleteNotification(notificationId) {
+            appData.notifications = appData.notifications.filter(n => n.id !== notificationId);
+            renderNotifications();
+            updateNotificationBadge();
+            showToast('Notification deleted', 'success');
+        }
+
+        function clearAllNotifications() {
+            if (confirm('Are you sure you want to clear all notifications?')) {
+                appData.notifications = [];
+                renderNotifications();
+                updateNotificationBadge();
+                showToast('All notifications cleared', 'success');
+            }
+        }
+
+        function getRelativeTime(timestamp) {
+            const now = new Date();
+            const past = new Date(timestamp);
+            const diffMs = now - past;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins} minute${diffMins > 1 ? 's' : ''} ago`;
+            if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+            if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+            return formatDateTime(timestamp);
+        }
+    </script>
+</body>
+</html>
